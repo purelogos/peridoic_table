@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>원소 이름 맞추기 퀴즈 - 재미있는 주기율표 여행</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f8ff;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .quiz-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .quiz-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .score-display {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .quiz-question {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .quiz-option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 18px;
+        }
+        .quiz-option:hover {
+            background: #e9ecef;
+        }
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        .quiz-option.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        .quiz-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 18px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .quiz-input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .submit-button {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 16px;
+        }
+        .submit-button:hover {
+            background: #0056b3;
+        }
+        .quiz-result {
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        .element-detail {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .next-button, .start-button {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 16px;
+        }
+        .next-button:hover, .start-button:hover {
+            background: #0056b3;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ 원소 이름 맞추기 퀴즈 ✨</h1>
+        
+        <div class="quiz-container">
+            <div class="quiz-info">
+                <p>원자번호나 원자기호를 보고 원소 이름을 맞춰보세요!</p>
+                <p>총 10문제를 풀면 퀴즈가 종료됩니다.</p>
+                <div class="score-display">
+                    <span>맞은 개수: <span id="correct-count">0</span></span>
+                    <span>틀린 개수: <span id="wrong-count">0</span></span>
+                </div>
+            </div>
+            <div id="quiz-question" class="quiz-question"></div>
+            <div id="quiz-options" class="quiz-options"></div>
+            <div id="quiz-result" class="quiz-result"></div>
+            <div id="element-detail" class="element-detail"></div>
+            <button id="next-question" class="next-button" style="display: none;">다음 문제</button>
+            <button id="start-quiz" class="start-button">퀴즈 시작하기</button>
+            <a href="index.html" class="back-link">← 주기율표로 돌아가기</a>
+        </div>
+    </div>
+
+    <script>
+        const elements = [
+            { number: 1, symbol: 'H', name: '수소', classification: '비금속' },
+            { number: 2, symbol: 'He', name: '헬륨', classification: '비활성 기체' },
+            { number: 3, symbol: 'Li', name: '리튬', classification: '알칼리 금속' },
+            { number: 4, symbol: 'Be', name: '베릴륨', classification: '알칼리 토금속' },
+            { number: 5, symbol: 'B', name: '붕소', classification: '준금속' },
+            { number: 6, symbol: 'C', name: '탄소', classification: '비금속' },
+            { number: 7, symbol: 'N', name: '질소', classification: '비금속' },
+            { number: 8, symbol: 'O', name: '산소', classification: '비금속' },
+            { number: 9, symbol: 'F', name: '플루오린', classification: '할로겐' },
+            { number: 10, symbol: 'Ne', name: '네온', classification: '비활성 기체' },
+            { number: 11, symbol: 'Na', name: '나트륨', classification: '알칼리 금속' },
+            { number: 12, symbol: 'Mg', name: '마그네슘', classification: '알칼리 토금속' },
+            { number: 13, symbol: 'Al', name: '알루미늄', classification: '전이 후 금속' },
+            { number: 14, symbol: 'Si', name: '규소', classification: '준금속' },
+            { number: 15, symbol: 'P', name: '인', classification: '비금속' },
+            { number: 16, symbol: 'S', name: '황', classification: '비금속' },
+            { number: 17, symbol: 'Cl', name: '염소', classification: '할로겐' },
+            { number: 18, symbol: 'Ar', name: '아르곤', classification: '비활성 기체' },
+            { number: 19, symbol: 'K', name: '칼륨', classification: '알칼리 금속' },
+            { number: 20, symbol: 'Ca', name: '칼슘', classification: '알칼리 토금속' },
+            { number: 21, symbol: 'Sc', name: '스칸듐', classification: '전이 금속' },
+            { number: 22, symbol: 'Ti', name: '타이타늄', classification: '전이 금속' },
+            { number: 23, symbol: 'V', name: '바나듐', classification: '전이 금속' },
+            { number: 24, symbol: 'Cr', name: '크롬', classification: '전이 금속' },
+            { number: 25, symbol: 'Mn', name: '망가니즈', classification: '전이 금속' },
+            { number: 26, symbol: 'Fe', name: '철', classification: '전이 금속' },
+            { number: 27, symbol: 'Co', name: '코발트', classification: '전이 금속' },
+            { number: 28, symbol: 'Ni', name: '니켈', classification: '전이 금속' },
+            { number: 29, symbol: 'Cu', name: '구리', classification: '전이 금속' },
+            { number: 30, symbol: 'Zn', name: '아연', classification: '전이 금속' },
+            { number: 31, symbol: 'Ga', name: '갈륨', classification: '전이 후 금속' },
+            { number: 32, symbol: 'Ge', name: '게르마늄', classification: '준금속' },
+            { number: 33, symbol: 'As', name: '비소', classification: '준금속' },
+            { number: 34, symbol: 'Se', name: '셀레늄', classification: '비금속' },
+            { number: 35, symbol: 'Br', name: '브로민', classification: '할로겐' },
+            { number: 36, symbol: 'Kr', name: '크립톤', classification: '비활성 기체' },
+            { number: 37, symbol: 'Rb', name: '루비듐', classification: '알칼리 금속' },
+            { number: 38, symbol: 'Sr', name: '스트론튬', classification: '알칼리 토금속' },
+            { number: 39, symbol: 'Y', name: '이트륨', classification: '전이 금속' },
+            { number: 40, symbol: 'Zr', name: '지르코늄', classification: '전이 금속' },
+            { number: 41, symbol: 'Nb', name: '나이오븀', classification: '전이 금속' },
+            { number: 42, symbol: 'Mo', name: '몰리브데넘', classification: '전이 금속' },
+            { number: 43, symbol: 'Tc', name: '테크네튬', classification: '전이 금속' },
+            { number: 44, symbol: 'Ru', name: '루테늄', classification: '전이 금속' },
+            { number: 45, symbol: 'Rh', name: '로듐', classification: '전이 금속' },
+            { number: 46, symbol: 'Pd', name: '팔라듐', classification: '전이 금속' },
+            { number: 47, symbol: 'Ag', name: '은', classification: '전이 금속' },
+            { number: 48, symbol: 'Cd', name: '카드뮴', classification: '전이 금속' },
+            { number: 49, symbol: 'In', name: '인듐', classification: '전이 후 금속' },
+            { number: 50, symbol: 'Sn', name: '주석', classification: '전이 후 금속' },
+            { number: 51, symbol: 'Sb', name: '안티모니', classification: '준금속' },
+            { number: 52, symbol: 'Te', name: '텔루륨', classification: '준금속' },
+            { number: 53, symbol: 'I', name: '아이오딘', classification: '할로겐' },
+            { number: 54, symbol: 'Xe', name: '제논', classification: '비활성 기체' },
+            { number: 55, symbol: 'Cs', name: '세슘', classification: '알칼리 금속' },
+            { number: 56, symbol: 'Ba', name: '바륨', classification: '알칼리 토금속' },
+            { number: 57, symbol: 'La', name: '란타넘', classification: '란타넘족' },
+            { number: 58, symbol: 'Ce', name: '세륨', classification: '란타넘족' },
+            { number: 59, symbol: 'Pr', name: '프라세오디뮴', classification: '란타넘족' },
+            { number: 60, symbol: 'Nd', name: '네오디뮴', classification: '란타넘족' },
+            { number: 61, symbol: 'Pm', name: '프로메튬', classification: '란타넘족' },
+            { number: 62, symbol: 'Sm', name: '사마륨', classification: '란타넘족' },
+            { number: 63, symbol: 'Eu', name: '유로퓸', classification: '란타넘족' },
+            { number: 64, symbol: 'Gd', name: '가돌리늄', classification: '란타넘족' },
+            { number: 65, symbol: 'Tb', name: '터븀', classification: '란타넘족' },
+            { number: 66, symbol: 'Dy', name: '디스프로슘', classification: '란타넘족' },
+            { number: 67, symbol: 'Ho', name: '홀뮴', classification: '란타넘족' },
+            { number: 68, symbol: 'Er', name: '어븀', classification: '란타넘족' },
+            { number: 69, symbol: 'Tm', name: '툴륨', classification: '란타넘족' },
+            { number: 70, symbol: 'Yb', name: '이터븀', classification: '란타넘족' },
+            { number: 71, symbol: 'Lu', name: '루테튬', classification: '란타넘족' },
+            { number: 72, symbol: 'Hf', name: '하프늄', classification: '전이 금속' },
+            { number: 73, symbol: 'Ta', name: '탄탈럼', classification: '전이 금속' },
+            { number: 74, symbol: 'W', name: '텅스텐', classification: '전이 금속' },
+            { number: 75, symbol: 'Re', name: '레늄', classification: '전이 금속' },
+            { number: 76, symbol: 'Os', name: '오스뮴', classification: '전이 금속' },
+            { number: 77, symbol: 'Ir', name: '이리듐', classification: '전이 금속' },
+            { number: 78, symbol: 'Pt', name: '백금', classification: '전이 금속' },
+            { number: 79, symbol: 'Au', name: '금', classification: '전이 금속' },
+            { number: 80, symbol: 'Hg', name: '수은', classification: '전이 금속' },
+            { number: 81, symbol: 'Tl', name: '탈륨', classification: '전이 후 금속' },
+            { number: 82, symbol: 'Pb', name: '납', classification: '전이 후 금속' },
+            { number: 83, symbol: 'Bi', name: '비스무트', classification: '전이 후 금속' },
+            { number: 84, symbol: 'Po', name: '폴로늄', classification: '준금속' },
+            { number: 85, symbol: 'At', name: '아스타틴', classification: '할로겐' },
+            { number: 86, symbol: 'Rn', name: '라돈', classification: '비활성 기체' },
+            { number: 87, symbol: 'Fr', name: '프랑슘', classification: '알칼리 금속' },
+            { number: 88, symbol: 'Ra', name: '라듐', classification: '알칼리 토금속' },
+            { number: 89, symbol: 'Ac', name: '악티늄', classification: '악티늄족' },
+            { number: 90, symbol: 'Th', name: '토륨', classification: '악티늄족' },
+            { number: 91, symbol: 'Pa', name: '프로탁티늄', classification: '악티늄족' },
+            { number: 92, symbol: 'U', name: '우라늄', classification: '악티늄족' },
+            { number: 93, symbol: 'Np', name: '넵투늄', classification: '악티늄족' },
+            { number: 94, symbol: 'Pu', name: '플루토늄', classification: '악티늄족' },
+            { number: 95, symbol: 'Am', name: '아메리슘', classification: '악티늄족' },
+            { number: 96, symbol: 'Cm', name: '퀴륨', classification: '악티늄족' },
+            { number: 97, symbol: 'Bk', name: '버클륨', classification: '악티늄족' },
+            { number: 98, symbol: 'Cf', name: '캘리포늄', classification: '악티늄족' },
+            { number: 99, symbol: 'Es', name: '아인슈타이늄', classification: '악티늄족' },
+            { number: 100, symbol: 'Fm', name: '페르뮴', classification: '악티늄족' },
+            { number: 101, symbol: 'Md', name: '멘델레븀', classification: '악티늄족' },
+            { number: 102, symbol: 'No', name: '노벨륨', classification: '악티늄족' },
+            { number: 103, symbol: 'Lr', name: '로렌슘', classification: '악티늄족' },
+            { number: 104, symbol: 'Rf', name: '러더포듐', classification: '전이 금속' },
+            { number: 105, symbol: 'Db', name: '더브늄', classification: '전이 금속' },
+            { number: 106, symbol: 'Sg', name: '시보귬', classification: '전이 금속' },
+            { number: 107, symbol: 'Bh', name: '보륨', classification: '전이 금속' },
+            { number: 108, symbol: 'Hs', name: '하슘', classification: '전이 금속' },
+            { number: 109, symbol: 'Mt', name: '마이트너륨', classification: '전이 금속' },
+            { number: 110, symbol: 'Ds', name: '다름슈타튬', classification: '전이 금속' },
+            { number: 111, symbol: 'Rg', name: '뢴트게늄', classification: '전이 금속' },
+            { number: 112, symbol: 'Cn', name: '코페르니슘', classification: '전이 금속' },
+            { number: 113, symbol: 'Nh', name: '니호늄', classification: '전이 후 금속' },
+            { number: 114, symbol: 'Fl', name: '플레로븀', classification: '전이 후 금속' },
+            { number: 115, symbol: 'Mc', name: '모스코븀', classification: '전이 후 금속' },
+            { number: 116, symbol: 'Lv', name: '리버모륨', classification: '전이 후 금속' },
+            { number: 117, symbol: 'Ts', name: '테네신', classification: '할로겐' },
+            { number: 118, symbol: 'Og', name: '오가네손', classification: '비활성 기체' }
+        ];
+
+        const classifications = {
+            '알칼리 금속': elements.filter(e => e.classification === '알칼리 금속'),
+            '알칼리 토금속': elements.filter(e => e.classification === '알칼리 토금속'),
+            '전이 금속': elements.filter(e => e.classification === '전이 금속'),
+            '전이 후 금속': elements.filter(e => e.classification === '전이 후 금속'),
+            '준금속': elements.filter(e => e.classification === '준금속'),
+            '비금속': elements.filter(e => e.classification === '비금속'),
+            '할로겐': elements.filter(e => e.classification === '할로겐'),
+            '비활성 기체': elements.filter(e => e.classification === '비활성 기체'),
+            '란타넘족': elements.filter(e => e.classification === '란타넘족'),
+            '악티늄족': elements.filter(e => e.classification === '악티늄족')
+        };
+
+        let currentQuestion = null;
+        let usedQuestions = new Set();
+        let correctCount = 0;
+        let wrongCount = 0;
+        let questionCount = 0;
+        let symbolQuestionCount = 0;
+        let subjectiveQuestionCount = 0;
+        let quizResults = [];
+
+        // 사운드 효과
+        const sounds = {
+            correct: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3'),
+            wrong: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3'),
+            next: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-interface-click-1126.mp3'),
+            start: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-game-ball-tap-2073.mp3')
+        };
+
+        // 사운드 재생 함수
+        function playSound(soundName) {
+            try {
+                const sound = sounds[soundName];
+                if (sound) {
+                    sound.currentTime = 0;
+                    const playPromise = sound.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(error => {
+                            console.log('사운드 재생 실패:', error);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.log('사운드 재생 중 오류 발생:', error);
+            }
+        }
+
+        // 사운드 사전 로드
+        function preloadSounds() {
+            Object.values(sounds).forEach(sound => {
+                sound.load();
+            });
+        }
+
+        // 페이지 로드 시 사운드 사전 로드
+        window.addEventListener('load', preloadSounds);
+
+        function getRandomElement() {
+            const availableElements = elements.filter(e => !usedQuestions.has(e.number));
+            if (availableElements.length === 0) {
+                usedQuestions.clear();
+                return elements[Math.floor(Math.random() * elements.length)];
+            }
+            return availableElements[Math.floor(Math.random() * availableElements.length)];
+        }
+
+        function getRandomOptions(correctElement) {
+            const options = [correctElement];
+            while (options.length < 4) {
+                const randomElement = elements[Math.floor(Math.random() * elements.length)];
+                if (!options.includes(randomElement)) {
+                    options.push(randomElement);
+                }
+            }
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function getClassificationQuestion() {
+            const classificationTypes = Object.keys(classifications);
+            const randomClassification = classificationTypes[Math.floor(Math.random() * classificationTypes.length)];
+            const elementsInClassification = classifications[randomClassification];
+            
+            // 란타넘족이 아닌 원소들 중에서 정답 선택
+            const nonClassificationElements = elements.filter(e => e.classification !== randomClassification);
+            const correctElement = nonClassificationElements[Math.floor(Math.random() * nonClassificationElements.length)];
+            
+            const options = [correctElement];
+            while (options.length < 4) {
+                const randomElement = elementsInClassification[Math.floor(Math.random() * elementsInClassification.length)];
+                if (!options.includes(randomElement)) {
+                    options.push(randomElement);
+                }
+            }
+
+            return {
+                question: `다음 중 ${randomClassification}이(가) 아닌 것은?`,
+                options: options.sort(() => Math.random() - 0.5),
+                correctElement: correctElement
+            };
+        }
+
+        function displayQuestion() {
+            let questionData;
+            
+            if (symbolQuestionCount < 6) {
+                const element = getRandomElement();
+                usedQuestions.add(element.number);
+                currentQuestion = element;
+
+                if (subjectiveQuestionCount < 2) {
+                    questionData = {
+                        question: `원자기호 ${element.symbol}인 원소의 이름을 입력하세요:`,
+                        type: 'subjective',
+                        correctElement: element
+                    };
+                    subjectiveQuestionCount++;
+                } else {
+                    questionData = {
+                        question: `원자기호 ${element.symbol}인 원소의 이름은?`,
+                        type: 'objective',
+                        options: getRandomOptions(element),
+                        correctElement: element
+                    };
+                }
+                symbolQuestionCount++;
+            } else {
+                questionData = getClassificationQuestion();
+                currentQuestion = questionData.correctElement;
+            }
+
+            document.getElementById('quiz-question').textContent = questionData.question;
+            document.getElementById('quiz-result').textContent = '';
+            document.getElementById('element-detail').innerHTML = '';
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            if (questionData.type === 'subjective') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'quiz-input';
+                input.placeholder = '원소 이름을 입력하세요';
+                input.id = 'subjective-answer';
+                optionsContainer.appendChild(input);
+
+                const submitButton = document.createElement('button');
+                submitButton.className = 'submit-button';
+                submitButton.textContent = '제출';
+                submitButton.onclick = () => checkSubjectiveAnswer(input.value);
+                optionsContainer.appendChild(submitButton);
+            } else {
+                questionData.options.forEach(option => {
+                    const button = document.createElement('div');
+                    button.className = 'quiz-option';
+                    button.textContent = option.name;
+                    button.onclick = () => checkAnswer(option);
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            document.getElementById('next-question').style.display = 'none';
+            playSound('next');
+        }
+
+        function checkSubjectiveAnswer(answer) {
+            const isCorrect = answer.trim() === currentQuestion.name;
+            if (isCorrect) {
+                correctCount++;
+                document.getElementById('quiz-result').textContent = '정답입니다!';
+                playSound('correct');
+            } else {
+                wrongCount++;
+                document.getElementById('quiz-result').textContent = `오답입니다! 정답은 ${currentQuestion.name}입니다.`;
+                playSound('wrong');
+            }
+
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('wrong-count').textContent = wrongCount;
+
+            // 결과 저장
+            quizResults.push({
+                question: `원자기호 ${currentQuestion.symbol}인 원소의 이름은?`,
+                answer: currentQuestion.name,
+                isCorrect: isCorrect
+            });
+
+            // 원소 상세 정보 표시
+            const detailHtml = `
+                <h3>${currentQuestion.name} (${currentQuestion.symbol})</h3>
+                <p>원자 번호: ${currentQuestion.number}</p>
+                <p>분류: ${currentQuestion.classification}</p>
+                <a href="elements/${currentQuestion.symbol.toLowerCase()}.html" target="_blank">상세 정보 보기</a>
+            `;
+            document.getElementById('element-detail').innerHTML = detailHtml;
+
+            questionCount++;
+            if (questionCount < 10) {
+                document.getElementById('next-question').style.display = 'block';
+            } else {
+                showResults();
+            }
+        }
+
+        function checkAnswer(selectedElement) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+                if (option.textContent === currentQuestion.name) {
+                    option.classList.add('correct');
+                } else if (option.textContent === selectedElement.name && selectedElement.name !== currentQuestion.name) {
+                    option.classList.add('wrong');
+                }
+            });
+
+            const isCorrect = selectedElement.name === currentQuestion.name;
+            if (isCorrect) {
+                correctCount++;
+                document.getElementById('quiz-result').textContent = '정답입니다!';
+                playSound('correct');
+            } else {
+                wrongCount++;
+                document.getElementById('quiz-result').textContent = '오답입니다!';
+                playSound('wrong');
+            }
+
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('wrong-count').textContent = wrongCount;
+
+            // 결과 저장
+            quizResults.push({
+                question: document.getElementById('quiz-question').textContent,
+                answer: currentQuestion.name,
+                isCorrect: isCorrect
+            });
+
+            // 원소 상세 정보 표시
+            const detailHtml = `
+                <h3>${currentQuestion.name} (${currentQuestion.symbol})</h3>
+                <p>원자 번호: ${currentQuestion.number}</p>
+                <p>분류: ${currentQuestion.classification}</p>
+                <a href="elements/${currentQuestion.symbol.toLowerCase()}.html" target="_blank">상세 정보 보기</a>
+            `;
+            document.getElementById('element-detail').innerHTML = detailHtml;
+
+            questionCount++;
+            if (questionCount < 10) {
+                document.getElementById('next-question').style.display = 'block';
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const resultsParam = encodeURIComponent(JSON.stringify(quizResults));
+            window.location.href = `quiz-result.html?correct=${correctCount}&wrong=${wrongCount}&results=${resultsParam}`;
+        }
+
+        function startQuiz() {
+            correctCount = 0;
+            wrongCount = 0;
+            questionCount = 0;
+            symbolQuestionCount = 0;
+            subjectiveQuestionCount = 0;
+            usedQuestions.clear();
+            quizResults = [];
+            document.getElementById('correct-count').textContent = '0';
+            document.getElementById('wrong-count').textContent = '0';
+            document.getElementById('start-quiz').style.display = 'none';
+            
+            // 사용자 상호작용 후 사운드 재생
+            const startSound = sounds.start;
+            if (startSound) {
+                startSound.currentTime = 0;
+                startSound.play().catch(error => {
+                    console.log('시작 사운드 재생 실패:', error);
+                });
+            }
+            
+            displayQuestion();
+        }
+
+        document.getElementById('start-quiz').addEventListener('click', startQuiz);
+        document.getElementById('next-question').addEventListener('click', displayQuestion);
+    </script>
+</body>
+</html> 

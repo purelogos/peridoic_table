@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>퀴즈 결과 - 재미있는 주기율표 여행</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f8ff;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 40px;
+        }
+        .score-display {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #2c3e50;
+        }
+        .result-message {
+            font-size: 24px;
+            margin: 20px 0;
+            color: #2c3e50;
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: confetti-fall 3s linear infinite;
+        }
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        .encouragement {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            color: #2c3e50;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        .result-details {
+            margin: 40px 0;
+            text-align: left;
+        }
+        .result-item {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        .result-item.correct {
+            border-left: 5px solid #28a745;
+        }
+        .result-item.wrong {
+            border-left: 5px solid #dc3545;
+        }
+        .back-button {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+        .back-button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ 퀴즈 결과 ✨</h1>
+        <div class="score-display" id="score">0점</div>
+        <div class="result-message" id="result-message"></div>
+        <div class="result-details" id="result-details"></div>
+        <a href="index.html" class="back-button">메인으로 돌아가기</a>
+    </div>
+
+    <script>
+        // URL 파라미터에서 결과 데이터 가져오기
+        const urlParams = new URLSearchParams(window.location.search);
+        const correctCount = parseInt(urlParams.get('correct')) || 0;
+        const wrongCount = parseInt(urlParams.get('wrong')) || 0;
+        const results = JSON.parse(decodeURIComponent(urlParams.get('results') || '[]'));
+
+        // 점수 계산 및 표시
+        const score = Math.round((correctCount / 10) * 100);
+        document.getElementById('score').textContent = `${score}점`;
+
+        // 결과 메시지 표시
+        const resultMessage = document.getElementById('result-message');
+        if (score >= 70) {
+            resultMessage.textContent = '축하합니다! 훌륭한 성적이네요! 🎉';
+            createConfetti();
+            playSuccessSound();
+        } else if (score <= 30) {
+            resultMessage.textContent = '다음에는 더 잘할 수 있을 거예요! 화이팅! 💪';
+            showEncouragement();
+            playEncouragementSound();
+        } else {
+            resultMessage.textContent = '잘했어요! 조금만 더 노력하면 더 좋은 결과를 얻을 수 있을 거예요!';
+        }
+
+        // 상세 결과 표시
+        const resultDetails = document.getElementById('result-details');
+        results.forEach(result => {
+            const div = document.createElement('div');
+            div.className = `result-item ${result.isCorrect ? 'correct' : 'wrong'}`;
+            div.innerHTML = `
+                <strong>${result.question}</strong><br>
+                <span>${result.isCorrect ? '정답' : '오답'}: ${result.answer}</span>
+            `;
+            resultDetails.appendChild(div);
+        });
+
+        // 축하 애니메이션 (7점 이상)
+        function createConfetti() {
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                document.body.appendChild(confetti);
+            }
+        }
+
+        // 격려 애니메이션 (3점 이하)
+        function showEncouragement() {
+            const encouragement = document.createElement('div');
+            encouragement.className = 'encouragement';
+            encouragement.textContent = '다음에는 더 잘할 수 있어요!';
+            document.body.appendChild(encouragement);
+        }
+
+        // 축하 사운드
+        function playSuccessSound() {
+            const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3');
+            audio.play();
+        }
+
+        // 격려 사운드
+        function playEncouragementSound() {
+            const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-encouraging-message-tone-2871.mp3');
+            audio.play();
+        }
+    </script>
+</body>
+</html> 

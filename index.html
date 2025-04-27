@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>재미있는 주기율표 여행</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f8ff;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr); /* 18족만 표시 */
+            gap: 2px;
+            margin: 20px 0;
+            background: #fff;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .period-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #2c3e50;
+            height: 100%;
+            width: 30px;
+        }
+        .group-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 5px;
+            height: 30px;
+        }
+        .group-header {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 30px repeat(18, 1fr);
+            gap: 2px;
+        }
+        .empty-cell {
+            visibility: hidden;
+        }
+        .element {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 0.8em;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+        }
+        .element:hover {
+            transform: scale(1.1);
+            z-index: 2;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .element-symbol {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .element-symbol.no-detail {
+            font-style: italic;
+            color: #666;
+        }
+        .element-number {
+            font-size: 0.7em;
+            color: #666;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+        }
+        .element-name {
+            font-size: 0.6em;
+            color: #666;
+            margin-top: 2px;
+        }
+        .element-detail {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            width: 200px;
+            z-index: 3;
+        }
+        .element:hover .element-detail {
+            display: block;
+        }
+        .alkali-metal { background-color: #ff9999; }
+        .alkaline-earth { background-color: #ffdead; }
+        .transition-metal { background-color: #ffc0c0; }
+        .post-transition { background-color: #cccccc; }
+        .metalloid { background-color: #a0ffa0; }
+        .nonmetal { background-color: #a0ffa0; }
+        .noble-gas { background-color: #c0ffff; }
+        .lanthanide { background-color: #ffbfff; }
+        .actinide { background-color: #ff99cc; }
+        .unknown { background-color: #e0e0e0; }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .classification-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .classification-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .classification-item {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+        .classification-item:hover {
+            background: #d4e6f1;
+        }
+        .classification-item a {
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .element-link {
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+            display: block;
+            padding: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .element-link:hover {
+            background-color: #e0e0e0;
+            transform: scale(1.1);
+        }
+        .element-link i {
+            font-style: italic;
+            color: #666;
+        }
+        .lanthanide-row {
+            grid-column: 3 / span 15;
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            gap: 2px;
+            margin-top: 10px;
+        }
+        .actinide-row {
+            grid-column: 3 / span 15;
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            gap: 2px;
+            margin-top: 10px;
+        }
+        .period-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .group-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 5px;
+        }
+        .group-row {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(19, 1fr);
+            gap: 2px;
+            margin-bottom: 10px;
+        }
+        .quiz-section {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .quiz-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .quiz-button {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+        .quiz-button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ 재미있는 주기율표 여행 ✨</h1>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color alkali-metal"></div>
+                <span>알칼리 금속</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color alkaline-earth"></div>
+                <span>알칼리 토금속</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color transition-metal"></div>
+                <span>전이 금속</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color post-transition"></div>
+                <span>후전이 금속</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color metalloid"></div>
+                <span>준금속</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color nonmetal"></div>
+                <span>비금속</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color noble-gas"></div>
+                <span>비활성 기체</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color lanthanide"></div>
+                <span>란타넘족</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color actinide"></div>
+                <span>악티늄족</span>
+            </div>
+        </div>
+
+        <div class="periodic-table">
+            <!-- 1주기 -->
+            <a href="elements/h.html" class="element nonmetal">
+                <div class="element-number">1</div>
+                <div class="element-symbol">H</div>
+                <div class="element-name">수소</div>
+            </a>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <a href="elements/he.html" class="element noble-gas">
+                <div class="element-number">2</div>
+                <div class="element-symbol">He</div>
+                <div class="element-name">헬륨</div>
+            </a>
+
+            <!-- 2주기 -->
+            <a href="elements/li.html" class="element alkali-metal">
+                <div class="element-number">3</div>
+                <div class="element-symbol">Li</div>
+                <div class="element-name">리튬</div>
+            </a>
+            <a href="elements/be.html" class="element alkaline-earth">
+                <div class="element-number">4</div>
+                <div class="element-symbol">Be</div>
+                <div class="element-name">베릴륨</div>
+            </a>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <a href="elements/b.html" class="element metalloid">
+                <div class="element-number">5</div>
+                <div class="element-symbol">B</div>
+                <div class="element-name">붕소</div>
+            </a>
+            <a href="elements/c.html" class="element nonmetal">
+                <div class="element-number">6</div>
+                <div class="element-symbol">C</div>
+                <div class="element-name">탄소</div>
+            </a>
+            <a href="elements/n.html" class="element nonmetal">
+                <div class="element-number">7</div>
+                <div class="element-symbol">N</div>
+                <div class="element-name">질소</div>
+            </a>
+            <a href="elements/o.html" class="element nonmetal">
+                <div class="element-number">8</div>
+                <div class="element-symbol">O</div>
+                <div class="element-name">산소</div>
+            </a>
+            <a href="elements/f.html" class="element nonmetal">
+                <div class="element-number">9</div>
+                <div class="element-symbol">F</div>
+                <div class="element-name">플루오린</div>
+            </a>
+            <a href="elements/ne.html" class="element noble-gas">
+                <div class="element-number">10</div>
+                <div class="element-symbol">Ne</div>
+                <div class="element-name">네온</div>
+            </a>
+
+            <!-- 3주기 -->
+            <a href="elements/na.html" class="element alkali-metal">
+                <div class="element-number">11</div>
+                <div class="element-symbol">Na</div>
+                <div class="element-name">나트륨</div>
+            </a>
+            <a href="elements/mg.html" class="element alkaline-earth">
+                <div class="element-number">12</div>
+                <div class="element-symbol">Mg</div>
+                <div class="element-name">마그네슘</div>
+            </a>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <a href="elements/al.html" class="element post-transition">
+                <div class="element-number">13</div>
+                <div class="element-symbol">Al</div>
+                <div class="element-name">알루미늄</div>
+            </a>
+            <a href="elements/si.html" class="element metalloid">
+                <div class="element-number">14</div>
+                <div class="element-symbol">Si</div>
+                <div class="element-name">규소</div>
+            </a>
+            <a href="elements/p.html" class="element nonmetal">
+                <div class="element-number">15</div>
+                <div class="element-symbol">P</div>
+                <div class="element-name">인</div>
+            </a>
+            <a href="elements/s.html" class="element nonmetal">
+                <div class="element-number">16</div>
+                <div class="element-symbol">S</div>
+                <div class="element-name">황</div>
+            </a>
+            <a href="elements/cl.html" class="element nonmetal">
+                <div class="element-number">17</div>
+                <div class="element-symbol">Cl</div>
+                <div class="element-name">염소</div>
+            </a>
+            <a href="elements/ar.html" class="element noble-gas">
+                <div class="element-number">18</div>
+                <div class="element-symbol">Ar</div>
+                <div class="element-name">아르곤</div>
+            </a>
+
+            <!-- 4주기 -->
+            <a href="elements/k.html" class="element alkali-metal">
+                <div class="element-number">19</div>
+                <div class="element-symbol">K</div>
+                <div class="element-name">칼륨</div>
+            </a>
+            <a href="elements/ca.html" class="element alkaline-earth">
+                <div class="element-number">20</div>
+                <div class="element-symbol">Ca</div>
+                <div class="element-name">칼슘</div>
+            </a>
+            <a href="elements/sc.html" class="element transition-metal">
+                <div class="element-number">21</div>
+                <div class="element-symbol">Sc</div>
+                <div class="element-name">스칸듐</div>
+            </a>
+            <a href="elements/ti.html" class="element transition-metal">
+                <div class="element-number">22</div>
+                <div class="element-symbol">Ti</div>
+                <div class="element-name">타이타늄</div>
+            </a>
+            <a href="elements/v.html" class="element transition-metal">
+                <div class="element-number">23</div>
+                <div class="element-symbol">V</div>
+                <div class="element-name">바나듐</div>
+            </a>
+            <a href="elements/cr.html" class="element transition-metal">
+                <div class="element-number">24</div>
+                <div class="element-symbol">Cr</div>
+                <div class="element-name">크롬</div>
+            </a>
+            <a href="elements/mn.html" class="element transition-metal">
+                <div class="element-number">25</div>
+                <div class="element-symbol">Mn</div>
+                <div class="element-name">망가니즈</div>
+            </a>
+            <a href="elements/fe.html" class="element transition-metal">
+                <div class="element-number">26</div>
+                <div class="element-symbol">Fe</div>
+                <div class="element-name">철</div>
+            </a>
+            <a href="elements/co.html" class="element transition-metal">
+                <div class="element-number">27</div>
+                <div class="element-symbol">Co</div>
+                <div class="element-name">코발트</div>
+            </a>
+            <a href="elements/ni.html" class="element transition-metal">
+                <div class="element-number">28</div>
+                <div class="element-symbol">Ni</div>
+                <div class="element-name">니켈</div>
+            </a>
+            <a href="elements/cu.html" class="element transition-metal">
+                <div class="element-number">29</div>
+                <div class="element-symbol">Cu</div>
+                <div class="element-name">구리</div>
+            </a>
+            <a href="elements/zn.html" class="element transition-metal">
+                <div class="element-number">30</div>
+                <div class="element-symbol">Zn</div>
+                <div class="element-name">아연</div>
+            </a>
+            <a href="elements/ga.html" class="element post-transition">
+                <div class="element-number">31</div>
+                <div class="element-symbol">Ga</div>
+                <div class="element-name">갈륨</div>
+            </a>
+            <a href="elements/ge.html" class="element metalloid">
+                <div class="element-number">32</div>
+                <div class="element-symbol">Ge</div>
+                <div class="element-name">게르마늄</div>
+            </a>
+            <a href="elements/as.html" class="element metalloid">
+                <div class="element-number">33</div>
+                <div class="element-symbol">As</div>
+                <div class="element-name">비소</div>
+            </a>
+            <a href="elements/se.html" class="element nonmetal">
+                <div class="element-number">34</div>
+                <div class="element-symbol">Se</div>
+                <div class="element-name">셀레늄</div>
+            </a>
+            <a href="elements/br.html" class="element nonmetal">
+                <div class="element-number">35</div>
+                <div class="element-symbol">Br</div>
+                <div class="element-name">브로민</div>
+            </a>
+            <a href="elements/kr.html" class="element noble-gas">
+                <div class="element-number">36</div>
+                <div class="element-symbol">Kr</div>
+                <div class="element-name">크립톤</div>
+            </a>
+
+            <!-- 5주기 -->
+            <a href="elements/rb.html" class="element alkali-metal">
+                <div class="element-number">37</div>
+                <div class="element-symbol">Rb</div>
+                <div class="element-name">루비듐</div>
+            </a>
+            <a href="elements/sr.html" class="element alkaline-earth">
+                <div class="element-number">38</div>
+                <div class="element-symbol">Sr</div>
+                <div class="element-name">스트론튬</div>
+            </a>
+            <a href="elements/y.html" class="element transition-metal">
+                <div class="element-number">39</div>
+                <div class="element-symbol">Y</div>
+                <div class="element-name">이트륨</div>
+            </a>
+            <a href="elements/zr.html" class="element transition-metal">
+                <div class="element-number">40</div>
+                <div class="element-symbol">Zr</div>
+                <div class="element-name">지르코늄</div>
+            </a>
+            <a href="elements/nb.html" class="element transition-metal">
+                <div class="element-number">41</div>
+                <div class="element-symbol">Nb</div>
+                <div class="element-name">나이오븀</div>
+            </a>
+            <a href="elements/mo.html" class="element transition-metal">
+                <div class="element-number">42</div>
+                <div class="element-symbol">Mo</div>
+                <div class="element-name">몰리브데넘</div>
+            </a>
+            <a href="elements/tc.html" class="element transition-metal">
+                <div class="element-number">43</div>
+                <div class="element-symbol">Tc</div>
+                <div class="element-name">테크네튬</div>
+            </a>
+            <a href="elements/ru.html" class="element transition-metal">
+                <div class="element-number">44</div>
+                <div class="element-symbol">Ru</div>
+                <div class="element-name">루테늄</div>
+            </a>
+            <a href="elements/rh.html" class="element transition-metal">
+                <div class="element-number">45</div>
+                <div class="element-symbol">Rh</div>
+                <div class="element-name">로듐</div>
+            </a>
+            <a href="elements/pd.html" class="element transition-metal">
+                <div class="element-number">46</div>
+                <div class="element-symbol">Pd</div>
+                <div class="element-name">팔라듐</div>
+            </a>
+            <a href="elements/ag.html" class="element transition-metal">
+                <div class="element-number">47</div>
+                <div class="element-symbol">Ag</div>
+                <div class="element-name">은</div>
+            </a>
+            <a href="elements/cd.html" class="element transition-metal">
+                <div class="element-number">48</div>
+                <div class="element-symbol">Cd</div>
+                <div class="element-name">카드뮴</div>
+            </a>
+            <a href="elements/in.html" class="element post-transition">
+                <div class="element-number">49</div>
+                <div class="element-symbol">In</div>
+                <div class="element-name">인듐</div>
+            </a>
+            <a href="elements/sn.html" class="element post-transition">
+                <div class="element-number">50</div>
+                <div class="element-symbol">Sn</div>
+                <div class="element-name">주석</div>
+            </a>
+            <a href="elements/sb.html" class="element metalloid">
+                <div class="element-number">51</div>
+                <div class="element-symbol">Sb</div>
+                <div class="element-name">안티모니</div>
+            </a>
+            <a href="elements/te.html" class="element metalloid">
+                <div class="element-number">52</div>
+                <div class="element-symbol">Te</div>
+                <div class="element-name">텔루륨</div>
+            </a>
+            <a href="elements/i.html" class="element nonmetal">
+                <div class="element-number">53</div>
+                <div class="element-symbol">I</div>
+                <div class="element-name">아이오딘</div>
+            </a>
+            <a href="elements/xe.html" class="element noble-gas">
+                <div class="element-number">54</div>
+                <div class="element-symbol">Xe</div>
+                <div class="element-name">제논</div>
+            </a>
+
+            <!-- 6주기 -->
+            <a href="elements/cs.html" class="element alkali-metal">
+                <div class="element-number">55</div>
+                <div class="element-symbol">Cs</div>
+                <div class="element-name">세슘</div>
+            </a>
+            <a href="elements/ba.html" class="element alkaline-earth">
+                <div class="element-number">56</div>
+                <div class="element-symbol">Ba</div>
+                <div class="element-name">바륨</div>
+            </a>
+            <a href="elements/la.html" class="element lanthanide">
+                <div class="element-number">57</div>
+                <div class="element-symbol">La</div>
+                <div class="element-name">란타넘</div>
+            </a>
+            <a href="elements/hf.html" class="element transition-metal">
+                <div class="element-number">72</div>
+                <div class="element-symbol">Hf</div>
+                <div class="element-name">하프늄</div>
+            </a>
+            <a href="elements/ta.html" class="element transition-metal">
+                <div class="element-number">73</div>
+                <div class="element-symbol">Ta</div>
+                <div class="element-name">탄탈럼</div>
+            </a>
+            <a href="elements/w.html" class="element transition-metal">
+                <div class="element-number">74</div>
+                <div class="element-symbol">W</div>
+                <div class="element-name">텅스텐</div>
+            </a>
+            <a href="elements/re.html" class="element transition-metal">
+                <div class="element-number">75</div>
+                <div class="element-symbol">Re</div>
+                <div class="element-name">레늄</div>
+            </a>
+            <a href="elements/os.html" class="element transition-metal">
+                <div class="element-number">76</div>
+                <div class="element-symbol">Os</div>
+                <div class="element-name">오스뮴</div>
+            </a>
+            <a href="elements/ir.html" class="element transition-metal">
+                <div class="element-number">77</div>
+                <div class="element-symbol">Ir</div>
+                <div class="element-name">이리듐</div>
+            </a>
+            <a href="elements/pt.html" class="element transition-metal">
+                <div class="element-number">78</div>
+                <div class="element-symbol">Pt</div>
+                <div class="element-name">백금</div>
+            </a>
+            <a href="elements/au.html" class="element transition-metal">
+                <div class="element-number">79</div>
+                <div class="element-symbol">Au</div>
+                <div class="element-name">금</div>
+            </a>
+            <a href="elements/hg.html" class="element transition-metal">
+                <div class="element-number">80</div>
+                <div class="element-symbol">Hg</div>
+                <div class="element-name">수은</div>
+            </a>
+            <a href="elements/tl.html" class="element post-transition">
+                <div class="element-number">81</div>
+                <div class="element-symbol">Tl</div>
+                <div class="element-name">탈륨</div>
+            </a>
+            <a href="elements/pb.html" class="element post-transition">
+                <div class="element-number">82</div>
+                <div class="element-symbol">Pb</div>
+                <div class="element-name">납</div>
+            </a>
+            <a href="elements/bi.html" class="element post-transition">
+                <div class="element-number">83</div>
+                <div class="element-symbol">Bi</div>
+                <div class="element-name">비스무트</div>
+            </a>
+            <a href="elements/po.html" class="element metalloid">
+                <div class="element-number">84</div>
+                <div class="element-symbol">Po</div>
+                <div class="element-name">폴로늄</div>
+            </a>
+            <a href="elements/at.html" class="element nonmetal">
+                <div class="element-number">85</div>
+                <div class="element-symbol">At</div>
+                <div class="element-name">아스타틴</div>
+            </a>
+            <a href="elements/rn.html" class="element noble-gas">
+                <div class="element-number">86</div>
+                <div class="element-symbol">Rn</div>
+                <div class="element-name">라돈</div>
+            </a>
+
+            <!-- 7주기 -->
+            <a href="elements/fr.html" class="element alkali-metal">
+                <div class="element-number">87</div>
+                <div class="element-symbol">Fr</div>
+                <div class="element-name">프랑슘</div>
+            </a>
+            <a href="elements/ra.html" class="element alkaline-earth">
+                <div class="element-number">88</div>
+                <div class="element-symbol">Ra</div>
+                <div class="element-name">라듐</div>
+            </a>
+            <a href="elements/ac.html" class="element actinide">
+                <div class="element-number">89</div>
+                <div class="element-symbol">Ac</div>
+                <div class="element-name">악티늄</div>
+            </a>
+            <a href="elements/rf.html" class="element transition-metal">
+                <div class="element-number">104</div>
+                <div class="element-symbol">Rf</div>
+                <div class="element-name">러더포듐</div>
+            </a>
+            <a href="elements/db.html" class="element transition-metal">
+                <div class="element-number">105</div>
+                <div class="element-symbol">Db</div>
+                <div class="element-name">더브늄</div>
+            </a>
+            <a href="elements/sg.html" class="element transition-metal">
+                <div class="element-number">106</div>
+                <div class="element-symbol">Sg</div>
+                <div class="element-name">시보귬</div>
+            </a>
+            <a href="elements/bh.html" class="element transition-metal">
+                <div class="element-number">107</div>
+                <div class="element-symbol">Bh</div>
+                <div class="element-name">보륨</div>
+            </a>
+            <a href="elements/hs.html" class="element transition-metal">
+                <div class="element-number">108</div>
+                <div class="element-symbol">Hs</div>
+                <div class="element-name">하슘</div>
+            </a>
+            <a href="elements/mt.html" class="element transition-metal">
+                <div class="element-number">109</div>
+                <div class="element-symbol">Mt</div>
+                <div class="element-name">마이트너륨</div>
+            </a>
+            <a href="elements/ds.html" class="element transition-metal">
+                <div class="element-number">110</div>
+                <div class="element-symbol">Ds</div>
+                <div class="element-name">다름슈타튬</div>
+            </a>
+            <a href="elements/rg.html" class="element transition-metal">
+                <div class="element-number">111</div>
+                <div class="element-symbol">Rg</div>
+                <div class="element-name">뢴트게늄</div>
+            </a>
+            <a href="elements/cn.html" class="element transition-metal">
+                <div class="element-number">112</div>
+                <div class="element-symbol">Cn</div>
+                <div class="element-name">코페르니슘</div>
+            </a>
+            <a href="elements/nh.html" class="element post-transition">
+                <div class="element-number">113</div>
+                <div class="element-symbol">Nh</div>
+                <div class="element-name">니호늄</div>
+            </a>
+            <a href="elements/fl.html" class="element post-transition">
+                <div class="element-number">114</div>
+                <div class="element-symbol">Fl</div>
+                <div class="element-name">플레로븀</div>
+            </a>
+            <a href="elements/mc.html" class="element post-transition">
+                <div class="element-number">115</div>
+                <div class="element-symbol">Mc</div>
+                <div class="element-name">모스코븀</div>
+            </a>
+            <a href="elements/lv.html" class="element post-transition">
+                <div class="element-number">116</div>
+                <div class="element-symbol">Lv</div>
+                <div class="element-name">리버모륨</div>
+            </a>
+            <a href="elements/ts.html" class="element post-transition">
+                <div class="element-number">117</div>
+                <div class="element-symbol">Ts</div>
+                <div class="element-name">테네신</div>
+            </a>
+            <a href="elements/og.html" class="element noble-gas">
+                <div class="element-number">118</div>
+                <div class="element-symbol">Og</div>
+                <div class="element-name">오가네손</div>
+            </a>
+
+            <!-- 란타넘족 -->
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <div class="empty-cell"></div>
+            <a href="elements/ce.html" class="element lanthanide">
+                <div class="element-number">58</div>
+                <div class="element-symbol">Ce</div>
+                <div class="element-name">세륨</div>
+            </a>
+            <a href="elements/pr.html" class="element lanthanide">
+                <div class="element-number">59</div>
+                <div class="element-symbol">Pr</div>
+                <div class="element-name">프라세오디뮴</div>
+            </a>
+            <a href="elements/nd.html" class="element lanthanide">
+                <div class="element-number">60</div>
+                <div class="element-symbol">Nd</div>
+                <div class="element-name">네오디뮴</div>
+            </a>
+            <a href="elements/pm.html" class="element lanthanide">
+                <div class="element-number">61</div>
+                <div class="element-symbol">Pm</div>
+                <div class="element-name">프로메튬</div>
+            </a>
+            <a href="elements/sm.html" class="element lanthanide">
+                <div class="element-number">62</div>
+                <div class="element-symbol">Sm</div>
+                <div class="element-name">사마륨</div>
+            </a>
+            <a href="elements/eu.html" class="element lanthanide">
+                <div class="element-number">63</div>
+                <div class="element-symbol">Eu</div>
+                <div class="element-name">유로퓸</div>
+            </a>
+            <a href="elements/gd.html" class="element lanthanide">
+                <div class="element-number">64</div>
+                <div class="element-symbol">Gd</div>
+                <div class="element-name">가돌리늄</div>
+            </a>
+            <a href="elements/tb.html" class="element lanthanide">
+                <div class="element-number">65</div>
+                <div class="element-symbol">Tb</div>
+                <div class="element-name">터븀</div>
+            </a>
+            <a href="elements/dy.html" class="element lanthanide">
+                <div class="element-number">66</div>
+                <div class="element-symbol">Dy</div>
+                <div class="element-name">디스프로슘</div>
+            </a>
+            <a href="elements/ho.html" class="element lanthanide">
+                <div class="element-number">67</div>
+                <div class="element-symbol">Ho</div>
+                <div class="element-name">홀뮴</div>
+            </a>
+            <a href="elements/er.html" class="element lanthanide">
+                <div class="element-number">68</div>
+                <div class="element-symbol no-detail">Er</div>
+                <div class="element-name">어븀</div>
+            </a>
+            <a href="elements/tm.html" class="element lanthanide">
+                <div class="element-number">69</div>
+                <div class="element-symbol no-detail">Tm</div>
+                <div class="element-name">툴륨</div>
+            </a>
+            <a href="elements/yb.html" class="element lanthanide">
+                <div class="element-number">70</div>
+                <div class="element-symbol no-detail">Yb</div>
+                <div class="element-name">이터븀</div>
+            </a>
+            <a href="elements/lu.html" class="element lanthanide">
+                <div class="element-number">71</div>
+                <div class="element-symbol no-detail">Lu</div>
+                <div class="element-name">루테튬</div>
+            </a>
+
+            <a href="elements/th.html" class="element actinide">
+                <div class="element-number">90</div>
+                <div class="element-symbol no-detail">Th</div>
+                <div class="element-name">토륨</div>
+            </a>
+            <a href="elements/pa.html" class="element actinide">
+                <div class="element-number">91</div>
+                <div class="element-symbol no-detail">Pa</div>
+                <div class="element-name">프로탁티늄</div>
+            </a>
+            <a href="elements/u.html" class="element actinide">
+                <div class="element-number">92</div>
+                <div class="element-symbol no-detail">U</div>
+                <div class="element-name">우라늄</div>
+            </a>
+            <a href="elements/np.html" class="element actinide">
+                <div class="element-number">93</div>
+                <div class="element-symbol no-detail">Np</div>
+                <div class="element-name">넵투늄</div>
+            </a>
+            <a href="elements/pu.html" class="element actinide">
+                <div class="element-number">94</div>
+                <div class="element-symbol no-detail">Pu</div>
+                <div class="element-name">플루토늄</div>
+            </a>
+            <a href="elements/am.html" class="element actinide">
+                <div class="element-number">95</div>
+                <div class="element-symbol no-detail">Am</div>
+                <div class="element-name">아메리슘</div>
+            </a>
+            <a href="elements/cm.html" class="element actinide">
+                <div class="element-number">96</div>
+                <div class="element-symbol no-detail">Cm</div>
+                <div class="element-name">퀴륨</div>
+            </a>
+            <a href="elements/bk.html" class="element actinide">
+                <div class="element-number">97</div>
+                <div class="element-symbol no-detail">Bk</div>
+                <div class="element-name">버클륨</div>
+            </a>
+            <a href="elements/cf.html" class="element actinide">
+                <div class="element-number">98</div>
+                <div class="element-symbol no-detail">Cf</div>
+                <div class="element-name">캘리포늄</div>
+            </a>
+            <a href="elements/es.html" class="element actinide">
+                <div class="element-number">99</div>
+                <div class="element-symbol no-detail">Es</div>
+                <div class="element-name">아인슈타이늄</div>
+            </a>
+            <a href="elements/fm.html" class="element actinide">
+                <div class="element-number">100</div>
+                <div class="element-symbol no-detail">Fm</div>
+                <div class="element-name">페르뮴</div>
+            </a>
+            <a href="elements/md.html" class="element actinide">
+                <div class="element-number">101</div>
+                <div class="element-symbol no-detail">Md</div>
+                <div class="element-name">멘델레븀</div>
+            </a>
+            <a href="elements/no.html" class="element actinide">
+                <div class="element-number">102</div>
+                <div class="element-symbol no-detail">No</div>
+                <div class="element-name">노벨륨</div>
+            </a>
+            <a href="elements/lr.html" class="element actinide">
+                <div class="element-number">103</div>
+                <div class="element-symbol no-detail">Lr</div>
+                <div class="element-name">로렌슘</div>
+            </a>
+        </div>
+
+        <div class="classification-section">
+            <h2>원소 분류</h2>
+            <div class="classification-grid">
+                <div class="classification-item">
+                    <a href="alkali.html">알칼리 금속</a>
+                </div>
+                <div class="classification-item">
+                    <a href="alkaline.html">알칼리 토금속</a>
+                </div>
+                <div class="classification-item">
+                    <a href="transition.html">전이 금속</a>
+                </div>
+                <div class="classification-item">
+                    <a href="metalloid.html">준금속</a>
+                </div>
+                <div class="classification-item">
+                    <a href="nonmetal.html">비금속</a>
+                </div>
+                <div class="classification-item">
+                    <a href="lanthanide.html">란타넘족</a>
+                </div>
+                <div class="classification-item">
+                    <a href="actinide.html">악티늄족</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-section">
+            <h2>원소 퀴즈</h2>
+            <div class="quiz-container">
+                <p>원자기호와 원소 분류에 대한 퀴즈를 풀어보세요!</p>
+                <a href="quiz.html" class="quiz-button">퀴즈 시작하기</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
